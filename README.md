@@ -1,0 +1,21 @@
+# KitLoop | Waste and Recycling
+
+A school supply drive has enough pencils, but two classes need the same folders. Which kits should volunteers pack first?
+
+Open index.html in a browser. No server, sign-in, network connection or student information is required. The example uses fictional counts. Reloading clears changes. Use Download CSV to keep a packing list.
+
+## Try the prototype
+
+1. Compare packing 12 Study, 6 Writing and 6 Design kits in request order with the recommended 6, 12 and 12. The same stock fills 30 requests instead of 24. Six Study requests remain unfilled.
+2. Increase both notebooks and folders from 18 to 19. The total rises to 31. Adding only one of these items leaves the total at 30.
+3. Edit kit contents to match your drive, enter counts, and print the pull list. Inspect the class breakdown before distributing.
+
+## Method and limits
+
+The planner enumerates feasible counts for Study and Writing and computes the maximum Design count that fits each pair. A smaller final count could never improve the total for that pair. Ties favor the highest minimum fraction served across groups with demand. The donation prompt holds existing allocations fixed. The tool assumes usable, interchangeable supplies within five categories and three kit types. It does not decide individual priority.
+
+Run node test.cjs to compare the optimized search with exhaustive enumeration on 1,000 seeded cases. This tests allocation arithmetic. A school pilot would compare complete kits, volunteer minutes and unused supplies for the same starting inventory, then record how many kits actually reach students.
+
+## Credits
+
+The US EPA recommends checking existing school supplies before buying replacements (https://www.epa.gov/recycle/what-you-can-do). All example quantities are synthetic. KitLoop was built with OpenAI Codex, which generated the concept, code, illustration, tests, and project write-up. No outside datasets or runtime libraries are required.

@@ -1,0 +1,39 @@
+const plan = require("./solver.js");
+const assert = require("node:assert/strict");
+let seed = 42;
+function random(limit) {
+  seed = (1664525 * seed + 1013904223) >>> 0;
+  return seed % limit;
+}
+for (let trial = 0; trial < 1000; trial++) {
+  const stock = Array.from({ length: 5 }, () => random(16));
+  const requests = Array.from({ length: 3 }, () => random(8));
+  const recipes = stock.map((_, i) =>
+    requests.map((_, k) => (i === k ? 1 : random(3))),
+  );
+  const result = plan(stock, requests, recipes);
+  let total = -1,
+    coverage = -1;
+  for (let a = 0; a <= requests[0]; a++)
+    for (let b = 0; b <= requests[1]; b++)
+      for (let c = 0; c <= requests[2]; c++) {
+        if (recipes.some(([x, y, z], i) => a * x + b * y + c * z > stock[i]))
+          continue;
+        const fraction = Math.min(
+          ...[a, b, c].map((n, k) => (requests[k] ? n / requests[k] : 1)),
+        );
+        if (a + b + c > total) {
+          total = a + b + c;
+          coverage = fraction;
+        } else if (a + b + c === total) coverage = Math.max(coverage, fraction);
+      }
+  assert.equal(result.total, total);
+  assert.equal(result.coverage, coverage);
+  result.left.forEach((left, i) =>
+    assert.equal(
+      left,
+      stock[i] - recipes[i].reduce((s, v, k) => s + v * result.counts[k], 0),
+    ),
+  );
+}
+console.log("1,000 exhaustive comparisons passed");
