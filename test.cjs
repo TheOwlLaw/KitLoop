@@ -37,3 +37,23 @@ for (let trial = 0; trial < 1000; trial++) {
   );
 }
 console.log("1,000 exhaustive comparisons passed");
+const classify = require("./classifier.js");
+const checks = [
+  ["spiral exercise book", 0],
+  ["notebok", 0],
+  ["math notebook", 0],
+  ["blue folders", 1],
+  ["two-pocket file", 1],
+  ["pencils", 2],
+  ["rulers", 3],
+  ["erasers", 4],
+  ["pencil case", -1],
+  ["lunch bags", -1],
+  ["broken ruler", -1],
+  ["pencils and folders", -1],
+  ["erasor", -1],
+  ["", -1],
+];
+for (const [phrase, expected] of checks)
+  assert.equal(classify(phrase), expected, phrase);
+console.log("14 phrase regression checks passed");

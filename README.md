@@ -1,4 +1,12 @@
-# KitLoop | Waste and Recycling
+# KitLoop | AI for Sustainability & Equitable Futures
+
+[Try the live planner](https://theowllaw.github.io/KitLoop/). Choose **Review suggestions** to sort a fictional donation note. Check the two matches and leave lunch bags skipped. Adding the reviewed items takes the plan from 30 to 31 kits.
+
+## How intake works
+
+The classifier fits an inverse-document-frequency vocabulary to the labeled English phrases in classifier.js. Each description is represented by overlapping groups of three characters. The nearest example by cosine similarity suggests a category. A score below 0.48 or a margin below 0.13 triggers abstention. These thresholds are heuristics. A separate check skips some mixed, damaged or packaged items. Quantities are parsed from leading digits, never inferred from the similarity score.
+
+Volunteers inspect and correct each row before anything enters stock. Unfamiliar languages, ambiguous products and descriptions of condition can cause errors. Skip uncertain items and verify donations physically. Use one item per line and omit personal details. The 14 phrase tests are regression checks, not an accuracy estimate. A pilot should measure corrections and skipped items on new notes alongside distribution outcomes.
 
 A school supply drive has enough pencils, but two classes need the same folders. Which kits should volunteers pack first?
 

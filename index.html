@@ -276,6 +276,72 @@
       Enter usable supplies and classroom requests. See how many complete kits
       your school can pack.
     </p>
+    <style>
+      #intake {
+        margin-top: 24px;
+        background: #e5f2d9;
+        border-color: #c4dab9;
+      }
+      #intake textarea {
+        width: 100%;
+        font: inherit;
+        padding: 12px;
+        border: 1px solid #a9baab;
+        border-radius: 10px;
+        margin: 12px 0;
+      }
+      #intake .row {
+        flex-wrap: wrap;
+      }
+      #intake button:disabled {
+        opacity: 0.55;
+      }
+      #review > div {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        padding: 9px 0;
+        border-bottom: 1px solid #bfd3b8;
+      }
+      #review span {
+        flex: 1 1 180px;
+        overflow-wrap: anywhere;
+      }
+      #review small {
+        flex: 1 1 200px;
+      }
+      #intake select {
+        max-width: 100%;
+      }
+      @media print {
+        #intake {
+          display: none;
+        }
+      }
+    </style>
+    <section class="pad" id="intake">
+      <div class="row">
+        <h2>Sort a donation note</h2>
+        <small>On-device AI · English</small>
+      </div>
+      <p>
+        Enter one item per line, quantity first. Leave out names and contact
+        details.
+      </p>
+      <textarea id="note" aria-label="Donation note" rows="3" maxlength="3000">
+1 spiral exercise book
+1 two-pocket file
+3 lunch bags</textarea>
+      <div class="row">
+        <button id="sort" class="primary">Review suggestions</button
+        ><span id="feedback" role="status"
+          >Check every match before adding stock.</span
+        >
+      </div>
+      <div id="review"></div>
+      <button id="apply" class="primary" hidden>Add reviewed items</button>
+    </section>
     <div class="grid">
       <section class="pad">
         <div class="row">
@@ -376,4 +442,6 @@
   </main>
   <script src="solver.js"></script>
   <script src="app.js"></script>
+  <script src="classifier.js"></script>
+  <script src="intake.js"></script>
 </html>

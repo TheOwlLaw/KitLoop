@@ -75,7 +75,7 @@ function render() {
     requests = values("request"),
     cells = values("recipe");
   const recipes = items.map((_, i) => cells.slice(i * 3, i * 3 + 3));
-  const invalid = document.querySelector("input:invalid");
+  const invalid = document.querySelector(".grid input:invalid");
   const error = invalid
     ? "Use whole numbers from 0 to " +
       invalid.max +
@@ -188,7 +188,7 @@ function render() {
     [ask],
   ];
 }
-document.addEventListener("input", () => {
+document.querySelector(".grid").addEventListener("input", () => {
   el("mode").textContent = "Custom drive · unsaved";
   render();
 });
