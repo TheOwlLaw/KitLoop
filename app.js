@@ -35,6 +35,7 @@ function field(label, value, max, group) {
   );
 }
 function example() {
+  lastPull = "";
   el("priority").value = "total";
   const stock = [18, 18, 36, 12, 12];
   const recipe = [
@@ -44,18 +45,32 @@ function example() {
     [0, 0, 1],
     [0, 1, 0],
   ];
-  el("inventory").innerHTML = table(
-    ["Item", "Available", "Used", "Left"],
-    items.map((name, i) => [
-      name,
-      field(name, stock[i], 999, "stock"),
-      '<span id="used' + i + '"></span>',
-      '<span id="left' + i + '"></span>',
-    ]),
-  );
-  el("requests").innerHTML = table(names, [
-    names.map((name, i) => field(name + " requests", 12, 200, "request")),
-  ]);
+  el("inventory").innerHTML = items
+    .map(
+      (name, i) =>
+        '<article><div class="art">' +
+        icons[i] +
+        "</div><b>" +
+        name +
+        "</b>" +
+        stepper(name, stock[i], 999, "stock") +
+        '<small><span id="used' +
+        i +
+        '"></span> used · <span id="left' +
+        i +
+        '"></span> left</small></article>',
+    )
+    .join("");
+  el("requests").innerHTML = names
+    .map(
+      (name, i) =>
+        "<article><b>" +
+        name +
+        "</b>" +
+        stepper(name + " requests", 12, 200, "request") +
+        "</article>",
+    )
+    .join("");
   el("recipes").innerHTML = table(
     ["Item", ...names],
     items.map((name, i) => [
@@ -65,7 +80,7 @@ function example() {
       ),
     ]),
   );
-  el("mode").textContent = "Example school drive · fictional counts";
+  el("mode").textContent = "Example drive · Fictional counts";
   render();
 }
 const inputs = (group) => Array.from(document.querySelectorAll("." + group));
@@ -93,6 +108,7 @@ function render() {
   items.forEach((_, i) => {
     el("used" + i).textContent = el("left" + i).textContent = "—";
   });
+  document.querySelector(".results").hidden = !!error;
   if (error) return;
   const balanced = el("priority").value === "balance";
   const { counts, total, first, left, coverage } = plan(
@@ -109,22 +125,36 @@ function render() {
       Math.floor(coverage * 100) +
       "%."
     : "Add requests to compare plans.";
-  el("comparison").innerHTML =
-    table(
-      ["Method", ...names, "Total"],
-      [
-        ["In order", ...first, sum(first)],
-        ["KitLoop", ...counts, total],
-      ],
-    ) +
-    "<p>Check which classrooms get fewer kits before packing. Try both priorities to compare the trade-off.</p>";
+  el("comparison").innerHTML = [
+    ["In order", first],
+    ["Most kits", plan(stock, requests, recipes, false).counts],
+    ["Balanced", plan(stock, requests, recipes, true).counts],
+  ]
+    .map(
+      ([method, parts]) =>
+        '<div class="method"><div class="row"><b>' +
+        method +
+        "</b><b>" +
+        sum(parts) +
+        ' kits</b></div><div class="segments">' +
+        parts
+          .map(
+            (n) =>
+              '<i style="width:' + (100 * n) / (sum(requests) || 1) + '%"></i>',
+          )
+          .join("") +
+        "</div><small>" +
+        parts.map((n, i) => names[i] + " " + n).join(" · ") +
+        "</small></div>",
+    )
+    .join("");
   const gain = total - sum(first);
   el("score").innerHTML =
-    "<small>Kits ready to pack</small><div><b>" +
+    "<small>Ready to pack</small><div><b>" +
     total +
     "</b> / " +
     sum(requests) +
-    " requested</div><p>" +
+    " kits</div><p>" +
     (gain
       ? (gain > 0 ? "+" : "") + gain + " vs. packing in order"
       : "Packing in order also fills " + total) +
@@ -155,6 +185,11 @@ function render() {
       );
     })
     .join("");
+  document
+    .querySelectorAll(".track")
+    .forEach((t, i) =>
+      t.style.setProperty("--unit", 100 / Math.min(40, requests[i] || 1) + "%"),
+    );
   const options = names
     .flatMap((name, k) => {
       if (counts[k] >= requests[k]) return [];
@@ -200,6 +235,7 @@ function render() {
     " · " +
     lines.join(" · ");
   el("list").innerHTML = table(heads, rows);
+  showPackingTasks(rows, counts);
   el("check").textContent =
     ask +
     "  Packing in order would fill " +
@@ -243,4 +279,85 @@ el("download").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 };
+let lastPull = "";
+function showPackingTasks(rows, counts) {
+  const key = JSON.stringify(rows.map((row) => row.slice(1, 4)));
+  if (key === lastPull) return;
+  lastPull = key;
+  const board = el("tasks");
+  board.innerHTML = names
+    .map((name, k) => {
+      const supplies = rows
+        .map((row, i) =>
+          row[k + 1]
+            ? '<label><input type="checkbox" aria-label="' +
+              name +
+              " " +
+              quantity(row[k + 1], row[0]) +
+              '">' +
+              icons[i] +
+              "<span>" +
+              quantity(row[k + 1], row[0]) +
+              "</span></label>"
+            : "",
+        )
+        .join("");
+      return (
+        "<section><h3>" +
+        name +
+        " · " +
+        counts[k] +
+        (counts[k] === 1 ? " kit" : " kits") +
+        "</h3>" +
+        (supplies || "<small>No kits to pack</small>") +
+        "</section>"
+      );
+    })
+    .join("");
+  board.onchange = () => {
+    const n = board.querySelectorAll("input").length,
+      done = board.querySelectorAll(":checked").length;
+    el("progress").textContent = !n
+      ? "No supplies to pull yet."
+      : n === done
+        ? "All supplies pulled. Ready to assemble."
+        : done + " of " + n + " supply lines checked";
+  };
+  board.onchange();
+}
+
+const icons = [
+  '<g transform="rotate(-14 40 40)"><rect x="18" y="13" width="46" height="59" rx="5" fill="#fff"/><rect x="18" y="9" width="46" height="58" rx="5" fill="#9783ff"/><path d="M26 10v56M15 18h6m-6 9h6m-6 9h6m-6 9h6m-6 9h6"/><path fill="#fffdf4" d="M32 21h25v15H32z"/><path d="M37 28h14"/></g>',
+  '<g transform="rotate(9 40 40)"><path d="M8 60V16h23l6 6h32v38Z" fill="#f89043"/><path fill="#fff" d="M14 24h50v27H14z"/><path d="M8 61l6-29h61l-7 29Z" fill="#ffcf51"/><path d="M22 40h17"/></g>',
+  '<g transform="rotate(34 40 40)"><path fill="#ffb84c" d="M23 17h13v48H23z"/><path fill="#ff9075" d="M44 12h13v48H44z"/><path fill="#ffe2bc" d="M23 17l6-12 7 12zM44 60h13l-7 12z"/><path d="M29 18v38m21-35v39M23 57h13m8-37h13"/><path fill="#fff" d="M23 58h13v8H23zm21-46h13v8H44z"/></g>',
+  '<g transform="rotate(40 40 40)"><rect x="27" y="5" width="26" height="70" rx="3" fill="#73cfb2"/><path d="M27 13h11m-11 6h6m-6 6h6m-6 6h11m-11 6h6m-6 6h6m-6 6h11m-11 6h6m-6 6h6m-6 6h11"/><circle cx="46" cy="13" r="2" fill="#fff"/></g>',
+  '<g transform="rotate(-31 40 40)"><path d="M11 30l9-8h51v28l-9 8H11z" fill="#ff917e"/><path d="M11 30h51l9-8m-9 8v28" fill="none"/><path d="M25 30l9-8h23l-9 8v28H25z" fill="#fffaf0"/><path d="M25 30h23M32 38h9m-9 5h6"/></g>',
+].map(
+  (d) =>
+    '<svg viewBox="0 0 80 80" stroke="#23233e" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' +
+    d +
+    "</svg>",
+);
+function stepper(label, n, max, type) {
+  return (
+    '<div class="step"><button data-step="-1" aria-label="Decrease ' +
+    label +
+    '">−</button>' +
+    field(label, n, max, type) +
+    '<button data-step="1" aria-label="Increase ' +
+    label +
+    '">+</button></div>'
+  );
+}
+document.querySelector(".grid").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-step]");
+  if (!btn) return;
+  const input = btn.parentElement.querySelector("input");
+  if (btn.dataset.step === "1") input.stepUp();
+  else input.stepDown();
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+});
+el("open").onclick = () => el("intake").showModal();
+el("close").onclick = () => el("intake").close();
+
 example();

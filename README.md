@@ -1,6 +1,6 @@
 # KitLoop | AI for Sustainability & Equitable Futures
 
-[Try the live planner](https://theowllaw.github.io/KitLoop/). Choose **Review matches** to sort a fictional donation note. Check the two matches and leave lunch bags skipped. Adding the reviewed items takes the plan from 30 to 31 kits.
+[Try the live planner](https://theowllaw.github.io/KitLoop/). Choose **Add donation**, then **Review matches** to sort a fictional donation note. Check the two matches and leave lunch bags skipped. Adding the reviewed items takes the plan from 30 to 31 kits.
 
 ## How intake works
 
@@ -10,7 +10,7 @@ Volunteers inspect and correct each row before anything enters stock. Unfamiliar
 
 A school supply drive has enough pencils, but two classes need the same folders. Which kits should volunteers pack first?
 
-Open index.html in a browser. No server, sign-in, network connection or student information is required. The example uses fictional counts. Reloading clears changes. Use Download CSV to keep a packing list.
+Open index.html in a browser. No server, sign-in, network connection or student information is required. The example uses fictional counts. Reloading clears changes. Check off each supply in the packing list. Checks reset when packing quantities change or the page reloads. Use Download CSV to keep a packing list. The bundled Plus Jakarta Sans font is distributed under the SIL Open Font License (see FONT-LICENSE.txt).
 
 ## Try the prototype
 
@@ -44,3 +44,4 @@ Run `node benchmark.cjs`. These 56 synthetic English descriptions were written a
 | KitLoop at cc3ff17 | 29 | 7 | 11 | 9 |
 
 Both methods made 36 suggestions. KitLoop made six fewer mistakes, but still confused accessories such as a pencil holder with usable supplies. A volunteer must check the physical item. The test labels reflect the five kit categories, including the assumption that pencil rubbers are erasers. The examples are intentionally difficult and written with knowledge of the model. They cannot predict performance at a real school.
+

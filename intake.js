@@ -140,3 +140,9 @@ function previewDonation() {
 }
 el("review").addEventListener("input", previewDonation);
 document.querySelector(".grid").addEventListener("input", previewDonation);
+el("apply").addEventListener("click", () => {
+  if (!el("apply").hidden) return;
+  el("intake").close();
+  el("notice").textContent = el("feedback").textContent;
+  setTimeout(() => (el("notice").textContent = ""), 3500);
+});
