@@ -247,7 +247,7 @@
     @media print {
       header,
       footer,
-      .grid,
+      .workspace,
       h1,
       main > p,
       button {
@@ -264,18 +264,27 @@
     }
   </style>
   <header>
-    <strong>↻ KitLoop</strong>
+    <strong
+      ><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+        <rect x="2" y="2" width="32" height="32" rx="9" fill="#164936" />
+        <path
+          d="M10 10v16M25 10L14 18l11 8"
+          fill="none"
+          stroke="#ffcf64"
+          stroke-width="5"
+          stroke-linecap="round"
+        />
+      </svg>
+      KitLoop</strong
+    >
     <nav>
       <button id="reset">Load example</button
       ><button class="primary" id="print">Print packing list</button>
     </nav>
   </header>
   <main>
-    <h1>Make every donation count.</h1>
-    <p>
-      Enter usable supplies and classroom requests. See how many complete kits
-      your school can pack.
-    </p>
+    <h1>School supply drive</h1>
+    <p>Review donations and plan complete kits for each classroom.</p>
     <style>
       #intake {
         margin-top: 24px;
@@ -320,45 +329,58 @@
         }
       }
     </style>
-    <section class="pad" id="intake">
-      <div class="row">
-        <h2>Sort a donation note</h2>
-        <small>On-device AI · English</small>
-      </div>
-      <p>
-        Enter one item per line, quantity first. Leave out names and contact
-        details.
-      </p>
-      <textarea id="note" aria-label="Donation note" rows="3" maxlength="3000">
+    <link rel="stylesheet" href="drive.css" media="screen" />
+    <div class="workspace">
+      <div class="entry">
+        <section class="pad" id="intake">
+          <div class="row">
+            <h2>Donation inbox</h2>
+            <small>Local AI · English</small>
+          </div>
+          <p>
+            Enter one item per line, quantity first. Leave out names and contact
+            details.
+          </p>
+          <textarea
+            id="note"
+            aria-label="Donation note"
+            rows="3"
+            maxlength="3000"
+          >
 1 spiral exercise book
 1 two-pocket file
 3 lunch bags</textarea>
-      <div class="row">
-        <button id="sort" class="primary">Review suggestions</button
-        ><span id="feedback" role="status"
-          >Check every match before adding stock.</span
-        >
-      </div>
-      <div id="review"></div>
-      <button id="apply" class="primary" hidden>Add reviewed items</button>
-    </section>
-    <div class="grid">
-      <section class="pad">
-        <div class="row">
-          <h2>Supply cupboard</h2>
-          <button id="clear">Clear counts</button>
+          <div class="row">
+            <button id="sort" class="primary">Review matches</button
+            ><span id="feedback" role="status"
+              >Check every match before adding stock.</span
+            >
+          </div>
+          <div id="review"></div>
+          <p id="preview" role="status"></p>
+          <button id="apply" class="primary" hidden>Add reviewed items</button>
+        </section>
+        <div class="grid">
+          <section class="pad">
+            <div class="row">
+              <h2>Supply cupboard</h2>
+              <button id="clear">Clear counts</button>
+            </div>
+            <p>
+              <small id="mode">Example school drive · fictional counts</small>
+            </p>
+            <div id="inventory"></div>
+            <h2>Classroom requests</h2>
+            <div id="requests"></div>
+            <details>
+              <summary>Edit supplies per kit</summary>
+              <div id="recipes"></div>
+            </details>
+            <p id="error" role="alert"></p>
+          </section>
         </div>
-        <p><small id="mode">Example school drive · fictional counts</small></p>
-        <div id="inventory"></div>
-        <h2>Classroom requests</h2>
-        <div id="requests"></div>
-        <details>
-          <summary>Edit supplies per kit</summary>
-          <div id="recipes"></div>
-        </details>
-        <p id="error" role="alert"></p>
-      </section>
-      <section>
+      </div>
+      <section class="results">
         <div class="hero">
           <svg viewBox="0 0 180 154" aria-hidden="true">
             <g transform="rotate(12 100 70)">
@@ -399,14 +421,26 @@
         </div>
         <div class="pad">
           <h2>Packing plan</h2>
+          <div class="strategy">
+            <label for="priority">Priority</label
+            ><select id="priority">
+              <option value="total">Most complete kits</option>
+              <option value="balance">Balanced coverage</option>
+            </select>
+          </div>
+          <p id="explain"></p>
           <div id="kits"></div>
+          <details id="trade">
+            <summary>Compare packing methods</summary>
+            <div id="comparison"></div>
+          </details>
           <div class="tip" id="tip"></div>
         </div>
       </section>
     </div>
     <section id="sheet" class="pad">
       <div class="row">
-        <h2>KitLoop · Packing list</h2>
+        <h2>Packing list</h2>
         <button id="download">Download CSV</button>
       </div>
       <p id="summary"></p>
@@ -419,10 +453,11 @@
         <p>
           One kit represents one request. The planner tries every feasible
           quantity of the first two kits and fills as many of the third as
-          possible. Among maximum totals it prefers the highest minimum share of
-          requests filled across active groups. The comparison packs in the
-          order shown. A bigger total can still leave a class short. Review the
-          breakdown before distributing supplies.
+          possible. By default, among maximum totals it prefers the highest
+          minimum share of requests filled across active groups. Balanced
+          coverage maximizes the lowest share filled first, then the total. The
+          comparison packs in the order shown. A bigger total can still leave a
+          class short. Review the breakdown before distributing supplies.
         </p>
         <p>
           The donation suggestion finds the smallest top-up to pack one more

@@ -1,5 +1,5 @@
 // Each column represents one kind of kit. Counts are bounded by the school requests.
-function plan(stock, requests, recipes) {
+function plan(stock, requests, recipes, balanced = false) {
   function capacity(left, kit) {
     const limits = recipes.map((row, i) =>
       row[kit] ? Math.floor(left[i] / row[kit]) : Infinity,
@@ -25,8 +25,12 @@ function plan(stock, requests, recipes) {
         ...counts.map((n, i) => (requests[i] ? n / requests[i] : 1)),
       );
       if (
-        total > best.total ||
-        (total === best.total && coverage > best.coverage)
+        best.total < 0 ||
+        (balanced
+          ? coverage > best.coverage ||
+            (coverage === best.coverage && total > best.total)
+          : total > best.total ||
+            (total === best.total && coverage > best.coverage))
       ) {
         best = { counts, total, coverage, left: take(afterB, 2, c), first };
       }

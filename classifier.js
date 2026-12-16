@@ -69,7 +69,7 @@ function weight(gram) {
 function norm(grams) {
   return Math.sqrt([...grams].reduce((s, g) => s + weight(g) ** 2, 0));
 }
-function classify(text) {
+function classify(text, explain = false) {
   const grams = features(text);
   const scores = examples
     .map(({ phrase, label, grams: ref }) => {
@@ -83,9 +83,10 @@ function classify(text) {
   const reject =
     best.score < 0.48 ||
     best.score - other.score < 0.13 ||
-    /\b(case|cases|bag|bags|broken|empty|damaged|pack|packs|box|boxes|and|or|no|without)\b|[+&,]/i.test(
+    /\b(computers?|laptops?|labels?|sets?|caps?|used up|torn|sharpeners?|crayons?|refills?|case|cases|bag|bags|broken|empty|damaged|pack|packs|box|boxes|and|or|no|without)\b|[+&,]/i.test(
       text,
     );
+  if (explain) return { label: reject ? -1 : best.label, phrase: best.phrase };
   return reject ? -1 : best.label;
 }
 if (typeof module !== "undefined") module.exports = classify;

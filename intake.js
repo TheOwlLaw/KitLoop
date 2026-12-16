@@ -1,4 +1,5 @@
 function resetReview() {
+  el("preview").textContent = "";
   el("review").replaceChildren();
   el("apply").hidden = true;
   el("feedback").textContent = "Check every match before adding stock.";
@@ -25,7 +26,7 @@ el("sort").onclick = () => {
   let skipped = 0;
   for (const line of lines) {
     const match = line.match(/^([1-9]\d{0,2})\s+(.*)$/);
-    const label = match ? classify(match[2]) : -1;
+    const { label, phrase } = match ? classify(match[2], true) : { label: -1 };
     const row = document.createElement("div");
     const text = document.createElement("span");
     text.textContent = line;
@@ -44,7 +45,7 @@ el("sort").onclick = () => {
     reason.textContent =
       label < 0
         ? "Uncertain · skipped by default"
-        : "Suggested · verify item and count";
+        : "Closest example: “" + phrase + "” · Verify before adding";
     if (label < 0) skipped++;
     row.append(text, select, count, reason);
     el("review").append(row);
@@ -56,6 +57,7 @@ el("sort").onclick = () => {
     skipped +
     " skipped. Edit any match below.";
   el("apply").hidden = false;
+  previewDonation();
 };
 el("apply").onclick = () => {
   const stock = inputs("stock");
@@ -89,5 +91,52 @@ el("apply").onclick = () => {
   el("mode").textContent = "Custom drive · unsaved";
   render();
   el("feedback").textContent =
-    "Added " + added + " items. Review the new plan below.";
+    "Added " + added + " items. Packing plan updated.";
 };
+
+function previewDonation() {
+  const out = el("preview");
+  out.textContent = "";
+  if (el("apply").hidden || el("error").textContent) return;
+  const stock = values("stock"),
+    proposed = stock.slice(),
+    requests = values("request"),
+    cells = values("recipe");
+  const recipes = items.map((_, i) => cells.slice(i * 3, i * 3 + 3));
+  for (const row of el("review").children) {
+    const i = Number(row.querySelector("select").value);
+    if (i < 0) continue;
+    const field = row.querySelector("input");
+    if (
+      !field.validity.valid ||
+      !field.value ||
+      (proposed[i] += field.valueAsNumber) > 999
+    ) {
+      out.textContent =
+        "Check quantities. Each supply total must be 999 or less.";
+      return;
+    }
+  }
+  const before = plan(
+      stock,
+      requests,
+      recipes,
+      el("priority").value === "balance",
+    ).total,
+    after = plan(
+      proposed,
+      requests,
+      recipes,
+      el("priority").value === "balance",
+    ).total;
+  out.textContent =
+    "With these items: " +
+    before +
+    " → " +
+    after +
+    " complete kits (" +
+    (after - before ? "+" + (after - before) : "no change") +
+    ").";
+}
+el("review").addEventListener("input", previewDonation);
+document.querySelector(".grid").addEventListener("input", previewDonation);

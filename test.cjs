@@ -12,6 +12,8 @@ for (let trial = 0; trial < 1000; trial++) {
     requests.map((_, k) => (i === k ? 1 : random(3))),
   );
   const result = plan(stock, requests, recipes);
+  let fairShare = -1,
+    fairTotal = -1;
   let total = -1,
     coverage = -1;
   for (let a = 0; a <= requests[0]; a++)
@@ -22,11 +24,21 @@ for (let trial = 0; trial < 1000; trial++) {
         const fraction = Math.min(
           ...[a, b, c].map((n, k) => (requests[k] ? n / requests[k] : 1)),
         );
+        if (
+          fraction > fairShare ||
+          (fraction === fairShare && a + b + c > fairTotal)
+        ) {
+          fairShare = fraction;
+          fairTotal = a + b + c;
+        }
         if (a + b + c > total) {
           total = a + b + c;
           coverage = fraction;
         } else if (a + b + c === total) coverage = Math.max(coverage, fraction);
       }
+  const fair = plan(stock, requests, recipes, true);
+  assert.equal(fair.coverage, fairShare);
+  assert.equal(fair.total, fairTotal);
   assert.equal(result.total, total);
   assert.equal(result.coverage, coverage);
   result.left.forEach((left, i) =>

@@ -35,6 +35,7 @@ function field(label, value, max, group) {
   );
 }
 function example() {
+  el("priority").value = "total";
   const stock = [18, 18, 36, 12, 12];
   const recipe = [
     [1, 1, 0],
@@ -93,16 +94,39 @@ function render() {
     el("used" + i).textContent = el("left" + i).textContent = "—";
   });
   if (error) return;
-  const { counts, total, first, left } = plan(stock, requests, recipes);
+  const balanced = el("priority").value === "balance";
+  const { counts, total, first, left, coverage } = plan(
+    stock,
+    requests,
+    recipes,
+    balanced,
+  );
+  el("explain").textContent = sum(requests)
+    ? (balanced
+        ? "Prioritize the least-served group."
+        : "Pack as many kits as possible.") +
+      " Lowest coverage: " +
+      Math.floor(coverage * 100) +
+      "%."
+    : "Add requests to compare plans.";
+  el("comparison").innerHTML =
+    table(
+      ["Method", ...names, "Total"],
+      [
+        ["In order", ...first, sum(first)],
+        ["KitLoop", ...counts, total],
+      ],
+    ) +
+    "<p>Check which classrooms get fewer kits before packing. Try both priorities to compare the trade-off.</p>";
   const gain = total - sum(first);
   el("score").innerHTML =
-    "<small>Complete kits</small><div><b>" +
+    "<small>Kits ready to pack</small><div><b>" +
     total +
     "</b> / " +
     sum(requests) +
     " requested</div><p>" +
     (gain
-      ? "+" + gain + " kits vs. packing in order"
+      ? (gain > 0 ? "+" : "") + gain + " vs. packing in order"
       : "Packing in order also fills " + total) +
     " · " +
     (sum(stock) - sum(left)) +
@@ -170,7 +194,11 @@ function render() {
   });
   const heads = ["Pull from stock", ...names, "Total", "Left"];
   el("summary").textContent =
-    el("mode").textContent + " · " + lines.join(" · ");
+    el("mode").textContent +
+    " · " +
+    el("priority").selectedOptions[0].text +
+    " · " +
+    lines.join(" · ");
   el("list").innerHTML = table(heads, rows);
   el("check").textContent =
     ask +
@@ -178,7 +206,7 @@ function render() {
     first.join(" / ") +
     " kits respectively.";
   report = [
-    [el("mode").textContent],
+    [el("mode").textContent, el("priority").selectedOptions[0].text],
     ["Kit", ...names],
     ["Requested", ...requests],
     ["Pack", ...counts],
@@ -192,6 +220,10 @@ document.querySelector(".grid").addEventListener("input", () => {
   el("mode").textContent = "Custom drive · unsaved";
   render();
 });
+el("priority").onchange = () => {
+  render();
+  previewDonation();
+};
 el("clear").onclick = () => {
   document
     .querySelectorAll(".stock,.request")
