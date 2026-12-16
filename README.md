@@ -33,3 +33,14 @@ The US EPA recommends checking existing school supplies before buying replacemen
 Run `node evaluate.cjs` to reproduce the 45 synthetic English examples. Before expanding the review rules, the model suggested five unsuitable donations, including a notebook computer and eraser caps. These became regression cases. On this same set after the change, 23 of 30 supported phrases received correct suggestions, seven required review and all 15 unsupported or ambiguous descriptions were skipped. This is a development check, not an independent accuracy estimate. Test with unseen, anonymous notes before using this at a school. A skipped item can be assigned manually.
 
 Run `node test.cjs` to check both priorities against exhaustive search on the same 1,000 seeded examples. Neither strategy measures individual need. Volunteers decide which plan to use.
+
+## Does the intake model help?
+
+Run `node benchmark.cjs`. These 56 synthetic English descriptions were written after the first 45 examples, with the classifier frozen at cc3ff17. The baseline looks for exactly one of the five category names in singular or plural form. It does not use synonyms or condition rules. The comparison tests the whole intake classifier, so it cannot isolate the effect of machine learning from the rules.
+
+| Method | Correct suggestions | Wrong suggestions | Usable items skipped | Appropriate skips |
+| --- | ---: | ---: | ---: | ---: |
+| Category keyword | 23 | 13 | 16 | 4 |
+| KitLoop at cc3ff17 | 29 | 7 | 11 | 9 |
+
+Both methods made 36 suggestions. KitLoop made six fewer mistakes, but still confused accessories such as a pencil holder with usable supplies. A volunteer must check the physical item. The test labels reflect the five kit categories, including the assumption that pencil rubbers are erasers. The examples are intentionally difficult and written with knowledge of the model. They cannot predict performance at a real school.
